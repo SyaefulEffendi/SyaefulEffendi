@@ -13,6 +13,9 @@
   <a href="https://www.linkedin.com/in/moh-syaeful-effendi-b664a3315/">
     <img src="https://img.shields.io/badge/LinkedIn-0D1117?style=for-the-badge&logo=linkedin&logoColor=0EA5E9" alt="LinkedIn" />
   </a>
+  <a href="https://syaeful-effendi.vercel.app/">
+    <img src="https://img.shields.io/badge/LinkedIn-0D1117?style=for-the-badge&logo=linkedin&logoColor=0EA5E9" alt="Personal Website" />
+  </a>
   <a href="https://www.instagram.com/syaefuleffendi/">
     <img src="https://img.shields.io/badge/Instagram-0D1117?style=for-the-badge&logo=instagram&logoColor=0EA5E9" alt="Instagram" />
   </a>
