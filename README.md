@@ -14,7 +14,7 @@
     <img src="https://img.shields.io/badge/LinkedIn-0D1117?style=for-the-badge&logo=linkedin&logoColor=0EA5E9" alt="LinkedIn" />
   </a>
   <a href="https://syaeful-effendi.vercel.app/">
-    Personal Website
+    <img src="https://img.shields.io/badge/Personal%20Webisite-8A2BE2" />
   </a>
   <a href="https://www.instagram.com/syaefuleffendi/">
     <img src="https://img.shields.io/badge/Instagram-0D1117?style=for-the-badge&logo=instagram&logoColor=0EA5E9" alt="Instagram" />
