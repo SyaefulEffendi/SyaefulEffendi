@@ -1,0 +1,13 @@
+{
+  "name": "syaefuleffendi-galaxy-profile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cinematic Galaxy Purple & Sky-Blue Cloud GitHub Profile SVG Generator",
+  "scripts": {
+    "generate": "node scripts/generate.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
