@@ -91,37 +91,37 @@
         <g transform="translate(24, 66)">
           <circle cx="5" cy="7" r="4" fill="#ca8a04"/>
           <text x="18" y="11" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">JavaScript</text>
-          <text x="350" y="11" text-anchor="end" font-family="'Cascadia Code', 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600" fill="#475569">62%</text>
+          <text x="350" y="11" text-anchor="end" font-family="'Cascadia Code', 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600" fill="#475569">58%</text>
           <rect x="0" y="21" width="350" height="7" rx="3.5" fill="#d9e6f0"/>
-          <rect x="0" y="21" width="217" height="7" rx="3.5" fill="#ca8a04"/>
+          <rect x="0" y="21" width="203" height="7" rx="3.5" fill="#ca8a04"/>
         </g>
         <g transform="translate(24, 110)">
           <circle cx="5" cy="7" r="4" fill="#268c48"/>
           <text x="18" y="11" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">GDScript</text>
-          <text x="350" y="11" text-anchor="end" font-family="'Cascadia Code', 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600" fill="#475569">13%</text>
+          <text x="350" y="11" text-anchor="end" font-family="'Cascadia Code', 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600" fill="#475569">11%</text>
           <rect x="0" y="21" width="350" height="7" rx="3.5" fill="#d9e6f0"/>
-          <rect x="0" y="21" width="46" height="7" rx="3.5" fill="#268c48"/>
+          <rect x="0" y="21" width="39" height="7" rx="3.5" fill="#268c48"/>
         </g>
         <g transform="translate(24, 154)">
           <circle cx="5" cy="7" r="4" fill="#0369a1"/>
           <text x="18" y="11" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">CSS</text>
-          <text x="350" y="11" text-anchor="end" font-family="'Cascadia Code', 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600" fill="#475569">9%</text>
+          <text x="350" y="11" text-anchor="end" font-family="'Cascadia Code', 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600" fill="#475569">11%</text>
           <rect x="0" y="21" width="350" height="7" rx="3.5" fill="#d9e6f0"/>
-          <rect x="0" y="21" width="32" height="7" rx="3.5" fill="#0369a1"/>
+          <rect x="0" y="21" width="39" height="7" rx="3.5" fill="#0369a1"/>
         </g>
         <g transform="translate(24, 198)">
-          <circle cx="5" cy="7" r="4" fill="#2563eb"/>
-          <text x="18" y="11" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Python</text>
-          <text x="350" y="11" text-anchor="end" font-family="'Cascadia Code', 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600" fill="#475569">8%</text>
-          <rect x="0" y="21" width="350" height="7" rx="3.5" fill="#d9e6f0"/>
-          <rect x="0" y="21" width="28" height="7" rx="3.5" fill="#2563eb"/>
-        </g>
-        <g transform="translate(24, 242)">
           <circle cx="5" cy="7" r="4" fill="#4f46e5"/>
           <text x="18" y="11" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">PHP</text>
-          <text x="350" y="11" text-anchor="end" font-family="'Cascadia Code', 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600" fill="#475569">7%</text>
+          <text x="350" y="11" text-anchor="end" font-family="'Cascadia Code', 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600" fill="#475569">10%</text>
           <rect x="0" y="21" width="350" height="7" rx="3.5" fill="#d9e6f0"/>
-          <rect x="0" y="21" width="25" height="7" rx="3.5" fill="#4f46e5"/>
+          <rect x="0" y="21" width="35" height="7" rx="3.5" fill="#4f46e5"/>
+        </g>
+        <g transform="translate(24, 242)">
+          <circle cx="5" cy="7" r="4" fill="#0891b2"/>
+          <text x="18" y="11" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Dart</text>
+          <text x="350" y="11" text-anchor="end" font-family="'Cascadia Code', 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600" fill="#475569">10%</text>
+          <rect x="0" y="21" width="350" height="7" rx="3.5" fill="#d9e6f0"/>
+          <rect x="0" y="21" width="35" height="7" rx="3.5" fill="#0891b2"/>
         </g>
     </g>
 
@@ -162,7 +162,7 @@
       <line x1="448" y1="28" x2="448" y2="150" stroke="#cbd5e1" stroke-width="1.2"/>
 
       <!-- Column 1: Total Contributions -->
-      <text x="112" y="80" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="32" font-weight="800" fill="#0f172a">335</text>
+      <text x="112" y="80" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="32" font-weight="800" fill="#0f172a">336</text>
       <text x="112" y="114" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#334155">Total Contributions</text>
       <text x="112" y="138" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#64748b">Feb 16, 2024 - Present</text>
 
@@ -178,9 +178,9 @@
       <text x="336" y="154" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#64748b">Dec 12 - Dec 30</text>
 
       <!-- Column 3: Longest Streak -->
-      <text x="560" y="80" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="32" font-weight="800" fill="#0f172a">19</text>
+      <text x="560" y="80" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="32" font-weight="800" fill="#0f172a">20</text>
       <text x="560" y="114" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#334155">Longest Streak</text>
-      <text x="560" y="138" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#64748b">Dec 12 - Dec 30</text>
+      <text x="560" y="138" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#64748b">Dec 12 - Dec 31</text>
     </g>
 
     <!-- =================================================================== -->
