@@ -1,93 +1,78 @@
 {
   "username": "SyaefulEffendi",
-  "displayNameLine1": "MOH. SYAEFUL",
-  "displayNameLine2": "EFFENDI",
-  "eyebrow": "FULL-STACK & AI DEVELOPER · SURAKARTA, ID",
-  "subtitle": "Sebelas Maret University · End-to-End Web Systems, AI/ML & Cloud",
-  "quote": "Crafting scalable full-stack applications & practical AI from end to end.",
-  "statusPills": [
-    { "label": "Building", "color": "#a855f7" },
-    { "label": "Learning", "color": "#38bdf8" },
-    { "label": "Shipping", "color": "#22d3ee" }
-  ],
+  "displayName": "Moh. Syaeful Effendi",
+  "eyebrow": "Full-Stack & AI Developer · Surakarta, Indonesia",
+  "subtitle": "Sebelas Maret University · End-to-End Web Systems & Practical AI",
+  "quote": "Building reliable web applications & real-time AI that solve real problems.",
   "aboutLines": [
-    "Full-Stack Developer experienced in building end-to-end applications — modern frontends, scalable RESTful APIs, complex databases & Docker deployments.",
-    "Passionate about bridging practical AI/ML (MediaPipe, LSTM) with solid system architecture, Data Engineering, and human-centered UX/UI Design."
+    "Full-Stack Developer experienced in end-to-end web development — modern frontends, scalable RESTful APIs, database design, and Docker deployments.",
+    "Focused on combining clean system architecture, Data Engineering, and UX/UI Design with practical AI/ML solutions such as MediaPipe and LSTM."
   ],
   "socials": [
     {
       "id": "website",
       "label": "Personal Website",
       "url": "https://syaeful-effendi.vercel.app/",
-      "accent": "#c084fc",
+      "accent": "#7cc6fe",
       "highlight": true
     },
     {
       "id": "linkedin",
       "label": "LinkedIn",
       "url": "https://www.linkedin.com/in/moh-syaeful-effendi-b664a3315/",
-      "accent": "#38bdf8"
+      "accent": "#7cc6fe"
     },
     {
       "id": "email",
       "label": "Email",
       "url": "mailto:mohsyaefuleffendi@gmail.com",
-      "accent": "#7dd3fc"
+      "accent": "#7ec472"
     },
     {
       "id": "instagram",
       "label": "Instagram",
       "url": "https://www.instagram.com/syaefuleffendi/",
-      "accent": "#c084fc"
+      "accent": "#93c5fd"
     },
     {
       "id": "tiktok",
       "label": "TikTok",
       "url": "https://www.tiktok.com/@syaefuleffendi",
-      "accent": "#38bdf8"
+      "accent": "#7ec472"
     }
   ],
   "featuredProjects": [
     {
       "repo": "Bahasaku-v2.0",
-      "badge": "FLAGSHIP AI",
-      "customDescription": "Real-time BISINDO sign language translator powered by MediaPipe & LSTM deep learning.",
-      "ringLabel": "AI/ML",
-      "ringPercent": 96,
-      "accent": "#38bdf8",
+      "customDescription": "Real-time BISINDO sign language translator using MediaPipe hand-tracking and LSTM models.",
+      "accent": "#7cc6fe",
       "liveUrl": "https://bahasaku.tifpsdku.com/"
     },
     {
       "repo": "solodata-migrator",
-      "badge": "CHROME EXT",
-      "customDescription": "Manifest V3 Chrome Extension automating 1-click table data migration for Surakarta SoloData.",
-      "ringLabel": "EXT",
-      "ringPercent": 94,
-      "accent": "#a855f7"
+      "customDescription": "Chrome Extension (Manifest V3) for 1-click table data migration on the Surakarta SoloData portal.",
+      "accent": "#76c268"
     },
     {
       "repo": "vitora",
-      "badge": "OLIVIA",
-      "customDescription": "Personalized workout & sports recommendation mobile app built with Flutter for OLIVIA.",
-      "ringLabel": "DART",
-      "ringPercent": 88,
-      "accent": "#7dd3fc"
+      "customDescription": "Personalized workout and sports recommendation mobile app developed with Flutter for OLIVIA.",
+      "accent": "#93c5fd"
     }
   ],
   "arsenal": [
     {
       "title": "Frontend & UI",
-      "accent": "#38bdf8",
+      "accent": "#7cc6fe",
       "items": ["React", "Next.js", "Vue.js", "TypeScript", "JavaScript", "Tailwind", "Bootstrap", "Vite"]
     },
     {
       "title": "Backend & Data",
-      "accent": "#a855f7",
+      "accent": "#76c268",
       "items": ["Node.js", "Express", "Laravel", "PHP", "Python", "Flask", "MySQL", "Firebase"]
     },
     {
-      "title": "AI / ML & DevOps",
-      "accent": "#7dd3fc",
+      "title": "AI / ML & Tools",
+      "accent": "#93c5fd",
       "items": ["MediaPipe", "LSTM", "Docker", "Linux", "Git", "Postman", "Figma", "Arduino"]
     }
   ]

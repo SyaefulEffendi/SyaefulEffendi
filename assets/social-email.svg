@@ -1,20 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="114" height="42" viewBox="0 0 114 42" role="img" aria-label="Email">
-  <defs>
-    <linearGradient id="pillBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1e1348"/>
-      <stop offset="100%" stop-color="#0d2240"/>
-    </linearGradient>
-    <linearGradient id="pillBorderHi" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#a855f7"/>
-      <stop offset="100%" stop-color="#38bdf8"/>
-    </linearGradient>
-    <linearGradient id="pillBorder" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.55"/>
-    </linearGradient>
-  </defs>
-  <rect x="1" y="1" width="112" height="40" rx="12" fill="#0b0d1f" stroke="url(#pillBorder)" stroke-width="1.1"/>
-  <rect x="12" y="14.5" width="16" height="13" rx="2.5" fill="none" stroke="#7dd3fc" stroke-width="1.6"/>
-              <path d="M13.2 16l6.8 5.2 6.8-5.2" fill="none" stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="36" y="25.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#e2e8f0">Email</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="38" viewBox="0 0 108 38" role="img" aria-label="Email">
+  <rect x="0.75" y="0.75" width="106.5" height="36.5" rx="10" fill="#121820" stroke="#26303d" stroke-width="1.1"/>
+  <rect x="11.5" y="13" width="15" height="12" rx="2.2" fill="none" stroke="#7ec472" stroke-width="1.5"/>
+              <path d="M12.6 14.3l6.4 4.8 6.4-4.8" fill="none" stroke="#7ec472" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="34" y="23.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#d8e1eb">Email</text>
 </svg>
