@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="108" height="38" viewBox="0 0 108 38" role="img" aria-label="TikTok">
-  <rect x="0.75" y="0.75" width="106.5" height="36.5" rx="10" fill="#121820" stroke="#26303d" stroke-width="1.1"/>
-  <path d="M20.4 12.2v8.4a3 3 0 1 1-2.3-2.9" fill="none" stroke="#7ec472" stroke-width="1.6" stroke-linecap="round"/>
-              <path d="M20.4 13.7c1 1.6 2.4 2.5 4.1 2.7" fill="none" stroke="#7ec472" stroke-width="1.6" stroke-linecap="round"/>
-  <text x="34" y="23.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#d8e1eb">TikTok</text>
+  <rect x="0.75" y="0.75" width="106.5" height="36.5" rx="10" fill="#eff7fd" stroke="#c0d9ec" stroke-width="1.2"/>
+  <path d="M20.4 12.2v8.4a3 3 0 1 1-2.3-2.9" fill="none" stroke="#268c48" stroke-width="1.65" stroke-linecap="round"/>
+              <path d="M20.4 13.7c1 1.6 2.4 2.5 4.1 2.7" fill="none" stroke="#268c48" stroke-width="1.65" stroke-linecap="round"/>
+  <text x="34" y="23.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">TikTok</text>
 </svg>

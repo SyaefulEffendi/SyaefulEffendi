@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="121" height="38" viewBox="0 0 121 38" role="img" aria-label="Instagram">
-  <rect x="0.75" y="0.75" width="119.5" height="36.5" rx="10" fill="#121820" stroke="#26303d" stroke-width="1.1"/>
-  <rect x="12" y="12" width="14" height="14" rx="4" fill="none" stroke="#93c5fd" stroke-width="1.5"/>
-              <circle cx="19" cy="19" r="3.1" fill="none" stroke="#93c5fd" stroke-width="1.5"/>
-              <circle cx="22.9" cy="15.1" r="0.95" fill="#93c5fd"/>
-  <text x="34" y="23.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#d8e1eb">Instagram</text>
+  <rect x="0.75" y="0.75" width="119.5" height="36.5" rx="10" fill="#eff7fd" stroke="#c0d9ec" stroke-width="1.2"/>
+  <rect x="12" y="12" width="14" height="14" rx="4" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+              <circle cx="19" cy="19" r="3.1" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+              <circle cx="22.9" cy="15.1" r="0.95" fill="#0284c7"/>
+  <text x="34" y="23.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Instagram</text>
 </svg>

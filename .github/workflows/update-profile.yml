@@ -2,8 +2,8 @@ name: Update Profile SVGs
 
 on:
   schedule:
-    # Auto-sync every day at 00:00 UTC (07:00 WIB)
-    - cron: "0 0 * * *"
+    # Auto-sync every 3 hours so heatmap & languages stay fresh all day
+    - cron: "0 */3 * * *"
   workflow_dispatch:
   push:
     branches:

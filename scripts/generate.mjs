@@ -1,8 +1,12 @@
 /**
- * Full-Canvas Sky, White Clouds, Meadow & Solitary Tree — Unified GitHub Profile SVG Generator
- * Renders the ENTIRE profile dashboard (Hero, Stats, Top Languages, Contribution Activity,
- * Classic Streak Ring Card, Featured Projects, and About/Tech Stack) as clean frosted glass
- * floating over ONE continuous watercolor sky-to-meadow background canvas.
+ * Modular Interactive Sky, Clouds & Meadow — GitHub Profile SVG Generator (Option 2)
+ * Preserves the continuous watercolor sky -> clouds -> meadow & solitary tree aesthetic across
+ * modular clickable bands so EVERY section works natively on GitHub:
+ * - Top Band (`band-sky.svg`): Sky & clouds hero, stats, Top Languages & Contribution Activity (links to Website)
+ * - Middle Band: Real live `streak-stats.demolab.com` card in matching daylight sky-cloud gradient (100% realtime & clickable!)
+ * - Projects Row (`project-1/2/3.svg`): 3 individually clickable watercolor-cloud frosted cards
+ * - Bottom Band (`band-meadow.svg`): Full unobstructed solitary tree & sunlit meadow with About & Tech Stack on left
+ * - Social Bar (`social-*.svg`): 5 individually clickable daylight sky-glass pills
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -25,7 +29,6 @@ const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const SANS = "'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif";
 const MONO = "'Cascadia Code', 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace";
 
-// High-contrast daylight semantic colors for light frosted glass
 const LANG_COLORS = {
   JavaScript: "#ca8a04",
   TypeScript: "#0284c7",
@@ -101,25 +104,6 @@ function formatCompact(n) {
   return Number(n || 0).toLocaleString("en-US");
 }
 
-function formatShortDate(isoDate, includeYear = false) {
-  if (!isoDate) return "";
-  const d = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`);
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const base = `${months[d.getUTCMonth()]} ${d.getUTCDate()}`;
-  return includeYear ? `${base}, ${d.getUTCFullYear()}` : base;
-}
-
-function formatRange(startIso, endIso) {
-  if (!startIso || !endIso) return "—";
-  if (startIso === endIso) return formatShortDate(startIso);
-  const sy = startIso.slice(0, 4);
-  const ey = endIso.slice(0, 4);
-  const curY = String(new Date().getUTCFullYear());
-  if (sy !== ey) return `${formatShortDate(startIso, true)} - ${formatShortDate(endIso, true)}`;
-  if (sy !== curY) return `${formatShortDate(startIso)} - ${formatShortDate(endIso)}, ${sy}`;
-  return `${formatShortDate(startIso)} - ${formatShortDate(endIso)}`;
-}
-
 function relativeTime(isoStr) {
   if (!isoStr) return "recently";
   const diffMs = Date.now() - new Date(isoStr).getTime();
@@ -132,7 +116,7 @@ function relativeTime(isoStr) {
   return `${Math.floor(months / 12)}y ago`;
 }
 
-function wrapText(text, maxChars = 76, maxLines = 2) {
+function wrapText(text, maxChars = 46, maxLines = 3) {
   const words = String(text || "").trim().split(/\s+/).filter(Boolean);
   const lines = [];
   let cur = "";
@@ -158,73 +142,6 @@ function wrapText(text, maxChars = 76, maxLines = 2) {
     lines[lines.length - 1] = `${last.replace(/[.,;:\s]+$/, "")}...`;
   }
   return lines;
-}
-
-function computeStreaksFromDays(allDays) {
-  if (!allDays.length) {
-    return {
-      current: 0,
-      currentRange: "—",
-      longest: 0,
-      longestRange: "—",
-      activeDays: 0,
-      peakCount: 0,
-    };
-  }
-  // Deduplicate by date keeping max count/level
-  const byDate = new Map();
-  for (const d of allDays) {
-    const prev = byDate.get(d.date);
-    if (!prev || d.count > prev.count || d.level > prev.level) {
-      byDate.set(d.date, d);
-    }
-  }
-  const sorted = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
-
-  let longest = 0;
-  let longestStart = null;
-  let longestEnd = null;
-  let run = 0;
-  let runStart = null;
-
-  for (const d of sorted) {
-    const active = d.count > 0 || d.level > 0;
-    if (active) {
-      if (run === 0) runStart = d.date;
-      run++;
-      if (run >= longest) {
-        longest = run;
-        longestStart = runStart;
-        longestEnd = d.date;
-      }
-    } else {
-      run = 0;
-      runStart = null;
-    }
-  }
-
-  // Current streak (allow today UTC to be 0 if yesterday was active)
-  const todayUtc = new Date().toISOString().slice(0, 10);
-  const upToToday = sorted.filter((d) => d.date <= todayUtc);
-  let idx = upToToday.length - 1;
-  if (idx >= 0 && !(upToToday[idx].count > 0 || upToToday[idx].level > 0)) {
-    idx--;
-  }
-  let current = 0;
-  let curEnd = idx >= 0 ? upToToday[idx].date : null;
-  let curStart = curEnd;
-  while (idx >= 0 && (upToToday[idx].count > 0 || upToToday[idx].level > 0)) {
-    current++;
-    curStart = upToToday[idx].date;
-    idx--;
-  }
-
-  return {
-    current,
-    currentRange: current > 0 ? formatRange(curStart, curEnd) : "No active streak",
-    longest,
-    longestRange: longest > 0 ? formatRange(longestStart, longestEnd) : "—",
-  };
 }
 
 function parseContribHtml(html) {
@@ -303,36 +220,13 @@ function loadFromSnapshot(snapshotPath) {
   }
 
   const lastYear = parseContribHtml(raw.contribHtml || "");
-  let allTimeContributions = lastYear.totalContributions;
-  let allDays = [...lastYear.days];
-
-  const yearlyHtmls = Array.isArray(raw.yearlyContribHtml)
-    ? raw.yearlyContribHtml
-    : Array.isArray(raw.yearlyContribHtml?.value)
-      ? raw.yearlyContribHtml.value
-      : [];
-  if (yearlyHtmls.length > 0) {
-    let sumY = 0;
-    const mergedDays = [];
-    for (const yh of yearlyHtmls) {
-      const parsed = parseContribHtml(yh || "");
-      sumY += parsed.totalContributions;
-      mergedDays.push(...parsed.days);
-    }
-    if (sumY > 0) allTimeContributions = sumY;
-    if (mergedDays.length > 0) allDays = mergedDays;
-  }
-
   return {
-    createdAt: user.created_at || "2024-02-16T00:00:00Z",
     totalStars,
     publicRepos: user.public_repos ?? ownRepos.length,
     followers: user.followers ?? 0,
     lastYearContributions: lastYear.totalContributions,
-    allTimeContributions,
     weeks: lastYear.weeks,
     days: lastYear.days,
-    allDays,
     repos: ownRepos.map((r) => ({
       name: r.name,
       description: r.description,
@@ -346,32 +240,9 @@ function loadFromSnapshot(snapshotPath) {
 }
 
 async function fetchGitHubGraphQL() {
-  const curYear = new Date().getUTCFullYear();
-  const years = [];
-  for (let y = 2024; y <= curYear; y++) years.push(y);
-
-  const yearlyFields = years
-    .map(
-      (y) => `
-      y${y}: contributionsCollection(from: "${y}-01-01T00:00:00Z", to: "${y}-12-31T23:59:59Z") {
-        contributionCalendar {
-          totalContributions
-          weeks {
-            contributionDays {
-              date
-              contributionCount
-              contributionLevel
-            }
-          }
-        }
-      }`
-    )
-    .join("\n");
-
   const query = `
     query($login: String!) {
       user(login: $login) {
-        createdAt
         followers { totalCount }
         repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC, orderBy: { field: UPDATED_AT, direction: DESC }) {
           totalCount
@@ -402,7 +273,6 @@ async function fetchGitHubGraphQL() {
             }
           }
         }
-        ${yearlyFields}
       }
     }
   `;
@@ -433,41 +303,21 @@ async function fetchGitHubGraphQL() {
     }
   }
 
-  const mapWeeks = (cal) =>
-    (cal?.weeks || []).map((w) =>
-      w.contributionDays.map((d) => ({
-        date: d.date,
-        count: d.contributionCount,
-        level: levelMap[d.contributionLevel] ?? (d.contributionCount > 0 ? 1 : 0),
-      }))
-    );
-
-  const lastYearWeeks = mapWeeks(u.contributionsCollection?.contributionCalendar);
-  const lastYearDays = lastYearWeeks.flat();
-
-  let allTimeContributions = 0;
-  const allDays = [];
-  for (const y of years) {
-    const cal = u[`y${y}`]?.contributionCalendar;
-    if (cal) {
-      allTimeContributions += cal.totalContributions || 0;
-      allDays.push(...mapWeeks(cal).flat());
-    }
-  }
-  if (allTimeContributions === 0) {
-    allTimeContributions = u.contributionsCollection.contributionCalendar.totalContributions;
-  }
+  const weeks = (u.contributionsCollection?.contributionCalendar?.weeks || []).map((w) =>
+    w.contributionDays.map((d) => ({
+      date: d.date,
+      count: d.contributionCount,
+      level: levelMap[d.contributionLevel] ?? (d.contributionCount > 0 ? 1 : 0),
+    }))
+  );
 
   return {
-    createdAt: u.createdAt || "2024-02-16T00:00:00Z",
     totalStars,
     publicRepos: u.repositories.totalCount,
     followers: u.followers.totalCount,
     lastYearContributions: u.contributionsCollection.contributionCalendar.totalContributions,
-    allTimeContributions,
-    weeks: lastYearWeeks,
-    days: lastYearDays,
-    allDays: allDays.length ? allDays : lastYearDays,
+    weeks,
+    days: weeks.flat(),
     repos: repos.map((r) => ({
       name: r.name,
       description: r.description,
@@ -524,15 +374,12 @@ async function fetchGitHubPublic() {
 
   const lastYear = parseContribHtml(contribRes.ok ? contribRes.text : "");
   return {
-    createdAt: user.created_at || "2024-02-16T00:00:00Z",
     totalStars,
     publicRepos: user.public_repos ?? ownRepos.length,
     followers: user.followers ?? 0,
     lastYearContributions: lastYear.totalContributions,
-    allTimeContributions: lastYear.totalContributions,
     weeks: lastYear.weeks,
     days: lastYear.days,
-    allDays: lastYear.days,
     repos: ownRepos.map((r) => ({
       name: r.name,
       description: r.description,
@@ -582,18 +429,15 @@ function getTopLanguages(langBytes, limit = 5) {
 }
 
 // ---------------------------------------------------------------------------
-// UNIFIED FULL-CANVAS SVG (1200 x 1600)
-// Top: Light Sky-Blue & White Clouds -> Bottom: Rolling Green Meadow & Solitary Tree on Right
+// BAND 1: UPPER SKY & CLOUDS (1200 x 636)
+// Hero Header + 4 Stat Cards + Top Languages + Contribution Activity
 // ---------------------------------------------------------------------------
-function buildUnifiedProfileSvg(data) {
-  const canvasArt = readArtDataUri("canvas-meadow.jpg");
+function buildBandSkySvg(data) {
+  const art = readArtDataUri("band-sky.jpg");
   const topLangs = getTopLanguages(data.langBytes, 5);
-  const streaks = computeStreaksFromDays(data.allDays);
   const activeDaysYear = data.days.filter((d) => d.count > 0 || d.level > 0).length;
   const peakCount = Math.max(0, ...data.days.map((d) => d.count || 0));
-  const memberSince = `${formatShortDate(data.createdAt, true)} - Present`;
 
-  // 1. Hero 4 Frosted Daylight Stat Pills (y=234, x=48..582)
   const heroStats = [
     { label: "Stars", value: formatCompact(data.totalStars) },
     { label: "Last Year", value: formatCompact(data.lastYearContributions) },
@@ -602,40 +446,39 @@ function buildUnifiedProfileSvg(data) {
   ];
   const heroStatsSvg = heroStats
     .map((s, i) => {
-      const x = 48 + i * 134;
+      const x = 44 + i * 134;
       return `
-        <g transform="translate(${x}, 232)" filter="url(#glassShadow)">
-          <rect width="122" height="72" rx="14" fill="rgba(255, 255, 255, 0.78)" stroke="rgba(255, 255, 255, 0.96)" stroke-width="1.1"/>
-          <text x="16" y="34" font-family="${SANS}" font-size="22" font-weight="800" fill="#0f172a">${esc(s.value)}</text>
-          <text x="16" y="55" font-family="${SANS}" font-size="11.5" font-weight="600" fill="#475569">${esc(s.label)}</text>
+        <g transform="translate(${x}, 224)" filter="url(#glassShadow)">
+          <rect width="122" height="70" rx="14" fill="rgba(255, 255, 255, 0.80)" stroke="rgba(255, 255, 255, 0.96)" stroke-width="1.1"/>
+          <text x="16" y="33" font-family="${SANS}" font-size="22" font-weight="800" fill="#0f172a">${esc(s.value)}</text>
+          <text x="16" y="54" font-family="${SANS}" font-size="11.5" font-weight="600" fill="#475569">${esc(s.label)}</text>
         </g>`;
     })
     .join("");
 
-  // 2. Top Languages Card (x=48, y=332, w=398, h=296)
   const langRowsSvg = topLangs
     .map((lang, i) => {
-      const y = 66 + i * 44;
-      const trackW = 350;
+      const y = 64 + i * 42;
+      const trackW = 354;
       const fillW = Math.max(10, Math.round((trackW * lang.percent) / 100));
       return `
-        <g transform="translate(24, ${y})">
+        <g transform="translate(22, ${y})">
           <circle cx="5" cy="7" r="4" fill="${lang.color}"/>
           <text x="18" y="11" font-family="${SANS}" font-size="13" font-weight="600" fill="#0f172a">${esc(lang.name)}</text>
           <text x="${trackW}" y="11" text-anchor="end" font-family="${MONO}" font-size="12.5" font-weight="600" fill="#475569">${lang.percent}%</text>
-          <rect x="0" y="21" width="${trackW}" height="7" rx="3.5" fill="#d9e6f0"/>
-          <rect x="0" y="21" width="${fillW}" height="7" rx="3.5" fill="${lang.color}"/>
+          <rect x="0" y="20" width="${trackW}" height="7" rx="3.5" fill="#d9e6f0"/>
+          <rect x="0" y="20" width="${fillW}" height="7" rx="3.5" fill="${lang.color}"/>
         </g>`;
     })
     .join("");
 
-  // 3. Contribution Activity Card (x=466, y=332, w=686, h=296)
+  // 53-week Meadow-to-Sky Contribution Heatmap
   const weeks = data.weeks.slice(-53);
   const cellColors = ["#e1ecf4", "#b4ebc1", "#62be73", "#268c48", "#0284c7"];
-  const pitch = 12.1;
+  const pitch = 12.15;
   const cellSize = 9.4;
   const gridLeft = 22;
-  const gridTop = 84;
+  const gridTop = 82;
 
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   let lastMonth = -1;
@@ -653,7 +496,7 @@ function buildUnifiedProfileSvg(data) {
       if (m !== lastMonth && wi < weeks.length - 1 && x - lastLabelX >= 34) {
         lastMonth = m;
         lastLabelX = x;
-        return `<text x="${x.toFixed(1)}" y="73" font-family="${MONO}" font-size="10" fill="#64748b">${monthNames[m]}</text>`;
+        return `<text x="${x.toFixed(1)}" y="71" font-family="${MONO}" font-size="10" fill="#64748b">${monthNames[m]}</text>`;
       }
       return "";
     })
@@ -677,12 +520,12 @@ function buildUnifiedProfileSvg(data) {
     });
   });
 
-  // 30-day smooth curve inside Contribution Card
+  // 30-day sparkline
   const last30 = data.days.slice(-30);
   const sparkX = 22;
-  const sparkY = 194;
-  const sparkW = 640;
-  const sparkH = 54;
+  const sparkY = 188;
+  const sparkW = 644;
+  const sparkH = 52;
   const maxVal = Math.max(4, ...last30.map((d) => Math.max(d.count || 0, d.level * 2)));
   const pts = last30.map((d, i) => {
     const val = Math.max(d.count || 0, d.level * 2);
@@ -705,104 +548,12 @@ function buildUnifiedProfileSvg(data) {
       ? `${linePath} L ${(sparkX + sparkW).toFixed(1)} ${(sparkY + sparkH).toFixed(1)} L ${sparkX} ${(sparkY + sparkH).toFixed(1)} Z`
       : "";
 
-  // 4. Featured Projects Stacked Cleanly on LEFT (x=48..614, y=858..1254)
-  // Leaves the ENTIRE RIGHT SIDE (x=635..1160) wide open for the solitary tree on the meadow!
-  const repoMap = new Map(data.repos.map((r) => [r.name.toLowerCase(), r]));
-  const projectsSvg = config.featuredProjects
-    .map((p, idx) => {
-      const repoData = repoMap.get(p.repo.toLowerCase());
-      const title = repoData?.name || p.repo;
-      const desc = p.customDescription || repoData?.description || "";
-      const lang = repoData?.language || "Code";
-      const langCol = LANG_COLORS[lang] || "#0284c7";
-      const stars = repoData?.stars ?? 0;
-      const updated = relativeTime(repoData?.updatedAt);
-      const accent = idx === 0 ? "#0284c7" : idx === 1 ? "#268c48" : "#0891b2";
-      const y = 858 + idx * 134;
-      const lines = wrapText(desc, 78, 2);
-
-      return `
-        <g transform="translate(48, ${y})" filter="url(#glassShadow)">
-          <rect width="568" height="120" rx="16" fill="rgba(255, 255, 255, 0.80)" stroke="rgba(255, 255, 255, 0.96)" stroke-width="1.1"/>
-          <rect x="0" y="22" width="4" height="30" rx="2" fill="${accent}"/>
-          <text x="22" y="34" font-family="${SANS}" font-size="16" font-weight="700" fill="#0f172a">${esc(title)}</text>
-
-          <g transform="translate(546, 33)" text-anchor="end">
-            <text x="0" y="0" font-family="${SANS}" font-size="11.5" fill="#64748b">Updated ${esc(updated)}</text>
-          </g>
-
-          ${lines
-            .map(
-              (line, li) =>
-                `<text x="22" y="${58 + li * 19}" font-family="${SANS}" font-size="12.8" fill="#334155">${esc(line)}</text>`
-            )
-            .join("")}
-
-          <circle cx="27" cy="100" r="4.2" fill="${langCol}"/>
-          <text x="38" y="104" font-family="${SANS}" font-size="11.8" font-weight="600" fill="#1e293b">${esc(lang)}</text>
-          <text x="132" y="104" font-family="${MONO}" font-size="11.5" fill="#475569">★ ${stars}</text>
-          <text x="546" y="104" text-anchor="end" font-family="${MONO}" font-size="11" fill="#0369a1">${esc(p.liveUrl ? "Live Demo ↗" : "Repository ↗")}</text>
-        </g>`;
-    })
-    .join("");
-
-  // 5. About & Tech Stack floating over sunlit green meadow bottom (x=48, y=1364, w=1104, h=192)
-  const colW = 342;
-  const colGap = 15;
-  const arsenalColsSvg = config.arsenal
-    .map((group, gi) => {
-      const gx = 24 + gi * (colW + colGap);
-      const dotCol = gi === 0 ? "#0284c7" : gi === 1 ? "#268c48" : "#0891b2";
-      const chipsSvg = group.items
-        .map((item, ii) => {
-          const col = ii % 4;
-          const row = Math.floor(ii / 4);
-          const chipW = 80;
-          const chipH = 26;
-          const cx = col * (chipW + 7);
-          const cy = 26 + row * (chipH + 6);
-          return `
-            <g transform="translate(${cx}, ${cy})">
-              <rect width="${chipW}" height="${chipH}" rx="7" fill="rgba(241, 247, 252, 0.92)" stroke="#cbd5e1" stroke-width="0.9"/>
-              <text x="${chipW / 2}" y="17" text-anchor="middle" font-family="${SANS}" font-size="11" font-weight="600" fill="#1e293b">${esc(item)}</text>
-            </g>`;
-        })
-        .join("");
-
-      return `
-        <g transform="translate(${gx}, 92)">
-          <circle cx="5" cy="9" r="3.6" fill="${dotCol}"/>
-          <text x="16" y="13" font-family="${SANS}" font-size="12.5" font-weight="700" fill="#0f172a">${esc(group.title)}</text>
-          ${chipsSvg}
-        </g>`;
-    })
-    .join("");
-
-  // Gentle organic drifting breeze motes floating lazily from the solitary tree on the right
-  const motes = [
-    { x: 860, y: 1010, r: 2.3, dur: "15s", delay: "0s" },
-    { x: 960, y: 1090, r: 2.0, dur: "18s", delay: "3.5s" },
-    { x: 780, y: 1140, r: 2.2, dur: "16s", delay: "7s" },
-    { x: 1020, y: 980, r: 1.9, dur: "20s", delay: "10s" },
-    { x: 900, y: 1210, r: 2.1, dur: "17s", delay: "13s" },
-  ];
-  const motesSvg = motes
-    .map(
-      (m) =>
-        `<circle cx="${m.x}" cy="${m.y}" r="${m.r}" fill="#ffffff" class="breeze" style="animation-duration:${m.dur};animation-delay:${m.delay}"/>`
-    )
-    .join("");
-
-  // Classic Streak Ring arc: r=38 -> circumference = 238.76, leave a clean ~32px gap at top 12 o'clock for flame!
-  // Start slightly right of 12 o'clock (-76deg) and sweep 332deg around to slightly left of 12 o'clock
-  const streakRingPath = "M 345.2 31.1 A 38 38 0 1 1 326.8 31.1";
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600" role="img" aria-label="Moh. Syaeful Effendi — Full-Stack &amp; AI Developer">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="636" viewBox="0 0 1200 636" role="img" aria-label="Moh. Syaeful Effendi — Profile Overview &amp; Activity">
   <defs>
-    <clipPath id="canvasClip">
-      <rect x="1" y="1" width="1198" height="1598" rx="20"/>
+    <clipPath id="skyClip">
+      <rect x="1" y="1" width="1198" height="634" rx="18"/>
     </clipPath>
-    <radialGradient id="heroSkyVeil" cx="24%" cy="10%" r="42%">
+    <radialGradient id="heroSkyVeil" cx="24%" cy="18%" r="48%">
       <stop offset="0%" stop-color="#f0f9ff" stop-opacity="0.45"/>
       <stop offset="70%" stop-color="#e0f2fe" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0"/>
@@ -816,67 +567,48 @@ function buildUnifiedProfileSvg(data) {
       <stop offset="100%" stop-color="#268c48" stop-opacity="0"/>
     </linearGradient>
     <filter id="glassShadow" x="-8%" y="-8%" width="116%" height="122%">
-      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f2942" flood-opacity="0.10"/>
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#0f2942" flood-opacity="0.09"/>
     </filter>
     <style>
       @keyframes meadowBreathe {
         0%, 100% { opacity: 0.84; }
         50% { opacity: 1; }
       }
-      @keyframes gentleBreeze {
-        0% { transform: translate(0px, 0px); opacity: 0; }
-        18% { opacity: 0.72; }
-        78% { opacity: 0.48; }
-        100% { transform: translate(-240px, 42px); opacity: 0; }
-      }
       .meadow-breathe { animation: meadowBreathe 4.8s ease-in-out infinite; }
-      .breeze { animation: gentleBreeze 16s ease-in-out infinite; }
     </style>
   </defs>
 
-  <g clip-path="url(#canvasClip)">
-    <!-- FULL-PAGE CONTINUOUS SKY -> CLOUDS -> MEADOW & SOLITARY TREE WATERCOLOR BACKGROUND -->
-    <rect width="1200" height="1600" fill="#a8d8f5"/>
-    ${canvasArt ? `<image href="${canvasArt}" x="0" y="0" width="1200" height="1600" preserveAspectRatio="xMidYMid slice"/>` : ""}
+  <g clip-path="url(#skyClip)">
+    <rect width="1200" height="636" fill="#a8d8f5"/>
+    ${art ? `<image href="${art}" x="0" y="0" width="1200" height="636" preserveAspectRatio="xMidYMid slice"/>` : ""}
+    <rect x="0" y="0" width="840" height="320" fill="url(#heroSkyVeil)"/>
 
-    <!-- Subtle readability veil behind top-left sky typography -->
-    <rect x="0" y="0" width="840" height="330" fill="url(#heroSkyVeil)"/>
+    <!-- Hero Typography -->
+    <text x="44" y="68" font-family="${SANS}" font-size="14" font-weight="600" letter-spacing="0.2" fill="#163f66">${esc(config.eyebrow)}</text>
+    <text x="44" y="120" font-family="${SANS}" font-size="44" font-weight="800" letter-spacing="-0.8" fill="#0f172a">${esc(config.displayName)}</text>
+    <text x="44" y="152" font-family="${SANS}" font-size="15.5" font-weight="500" fill="#1e293b">${esc(config.subtitle)}</text>
 
-    <!-- Peaceful drifting pollen/breeze near the solitary tree -->
-    ${motesSvg}
-
-    <!-- =================================================================== -->
-    <!-- ROW 1: HERO HEADER & 4 LIVE STAT PILLS (Over open light-blue sky)   -->
-    <!-- =================================================================== -->
-    <text x="48" y="76" font-family="${SANS}" font-size="14" font-weight="600" letter-spacing="0.2" fill="#163f66">${esc(config.eyebrow)}</text>
-    <text x="48" y="128" font-family="${SANS}" font-size="44" font-weight="800" letter-spacing="-0.8" fill="#0f172a">${esc(config.displayName)}</text>
-    <text x="48" y="160" font-family="${SANS}" font-size="15.5" font-weight="500" fill="#1e293b">${esc(config.subtitle)}</text>
-
-    <rect x="48" y="180" width="3" height="34" rx="1.5" fill="#2e8b4e"/>
-    <text x="62" y="194" font-family="${SANS}" font-size="13.8" font-weight="500" fill="#1e293b">${esc(config.quote)}</text>
-    <text x="62" y="212" font-family="${MONO}" font-size="11.5" fill="#334155">github.com/${esc(USERNAME)}</text>
+    <rect x="44" y="172" width="3" height="34" rx="1.5" fill="#2e8b4e"/>
+    <text x="58" y="186" font-family="${SANS}" font-size="13.8" font-weight="500" fill="#1e293b">${esc(config.quote)}</text>
+    <text x="58" y="204" font-family="${MONO}" font-size="11.5" fill="#334155">github.com/${esc(USERNAME)}</text>
 
     ${heroStatsSvg}
 
-    <!-- =================================================================== -->
-    <!-- ROW 2: TOP LANGUAGES + CONTRIBUTION ACTIVITY (Over mid sky/clouds)  -->
-    <!-- =================================================================== -->
     <!-- Left Card: Top Languages -->
-    <g transform="translate(48, 332)" filter="url(#glassShadow)">
-      <rect width="398" height="296" rx="18" fill="rgba(255, 255, 255, 0.78)" stroke="rgba(255, 255, 255, 0.96)" stroke-width="1.1"/>
-      <text x="24" y="36" font-family="${SANS}" font-size="16" font-weight="700" fill="#0f172a">Top Languages</text>
-      <text x="374" y="35" text-anchor="end" font-family="${SANS}" font-size="11.5" fill="#64748b">Across public repos</text>
+    <g transform="translate(44, 316)" filter="url(#glassShadow)">
+      <rect width="398" height="286" rx="16" fill="rgba(255, 255, 255, 0.80)" stroke="rgba(255, 255, 255, 0.96)" stroke-width="1.1"/>
+      <text x="22" y="35" font-family="${SANS}" font-size="16" font-weight="700" fill="#0f172a">Top Languages</text>
+      <text x="376" y="34" text-anchor="end" font-family="${SANS}" font-size="11.5" fill="#64748b">Across public repos</text>
       ${langRowsSvg}
     </g>
 
     <!-- Right Card: Contribution Activity -->
-    <g transform="translate(466, 332)" filter="url(#glassShadow)">
-      <rect width="686" height="296" rx="18" fill="rgba(255, 255, 255, 0.80)" stroke="rgba(255, 255, 255, 0.96)" stroke-width="1.1"/>
-      <text x="22" y="34" font-family="${SANS}" font-size="16" font-weight="700" fill="#0f172a">Contribution Activity</text>
-      <text x="22" y="52" font-family="${SANS}" font-size="12" font-weight="600" fill="#0369a1">${formatCompact(data.lastYearContributions)} contributions in the last year</text>
+    <g transform="translate(462, 316)" filter="url(#glassShadow)">
+      <rect width="694" height="286" rx="16" fill="rgba(255, 255, 255, 0.82)" stroke="rgba(255, 255, 255, 0.96)" stroke-width="1.1"/>
+      <text x="22" y="33" font-family="${SANS}" font-size="16" font-weight="700" fill="#0f172a">Contribution Activity</text>
+      <text x="22" y="51" font-family="${SANS}" font-size="12" font-weight="600" fill="#0369a1">${formatCompact(data.lastYearContributions)} contributions in the last year</text>
 
-      <!-- Legend -->
-      <g transform="translate(514, 22)">
+      <g transform="translate(522, 21)">
         <text x="0" y="12" font-family="${SANS}" font-size="11" fill="#64748b">Less</text>
         <rect x="32" y="3" width="10" height="10" rx="2.4" fill="#e1ecf4"/>
         <rect x="46" y="3" width="10" height="10" rx="2.4" fill="#b4ebc1"/>
@@ -889,91 +621,193 @@ function buildUnifiedProfileSvg(data) {
       ${monthLabelsSvg}
       ${cellsSvg.join("")}
 
-      <line x1="22" y1="184" x2="664" y2="184" stroke="#d9e6f0" stroke-width="1"/>
+      <line x1="22" y1="180" x2="672" y2="180" stroke="#d9e6f0" stroke-width="1"/>
       ${areaPath ? `<path d="${areaPath}" fill="url(#waveFill)"/>` : ""}
       ${linePath ? `<path d="${linePath}" fill="none" stroke="url(#waveLine)" stroke-width="2" stroke-linecap="round"/>` : ""}
 
-      <text x="22" y="274" font-family="${SANS}" font-size="11.5" fill="#475569">Last 30 days · Peak <tspan fill="#0f172a" font-weight="700">${peakCount} commits/day</tspan></text>
-      <text x="664" y="274" text-anchor="end" font-family="${SANS}" font-size="11.5" fill="#475569"><tspan fill="#268c48" font-weight="700">${activeDaysYear}</tspan> active days this year</text>
-    </g>
-
-    <!-- =================================================================== -->
-    <!-- ROW 3: CLASSIC STREAK CARD (Over white clouds, right open for peak) -->
-    <!-- =================================================================== -->
-    <g transform="translate(48, 654)" filter="url(#glassShadow)">
-      <rect width="672" height="178" rx="18" fill="rgba(255, 255, 255, 0.80)" stroke="rgba(255, 255, 255, 0.96)" stroke-width="1.1"/>
-      <line x1="224" y1="28" x2="224" y2="150" stroke="#cbd5e1" stroke-width="1.2"/>
-      <line x1="448" y1="28" x2="448" y2="150" stroke="#cbd5e1" stroke-width="1.2"/>
-
-      <!-- Column 1: Total Contributions -->
-      <text x="112" y="80" text-anchor="middle" font-family="${SANS}" font-size="32" font-weight="800" fill="#0f172a">${formatCompact(data.allTimeContributions)}</text>
-      <text x="112" y="114" text-anchor="middle" font-family="${SANS}" font-size="13.5" font-weight="600" fill="#334155">Total Contributions</text>
-      <text x="112" y="138" text-anchor="middle" font-family="${SANS}" font-size="11.5" fill="#64748b">${esc(memberSince)}</text>
-
-      <!-- Column 2: Current Streak (Classic Circular Ring + Flame at Top!) -->
-      <path d="${streakRingPath}" fill="none" stroke="#0ea5e9" stroke-width="5.5" stroke-linecap="round"/>
-      <!-- Flame icon cleanly seated at 12 o'clock gap -->
-      <g transform="translate(323, 14) scale(1.08)">
-        <path d="M12 2.2c.6 3.2-1.2 5.4-2.5 7.2-1.2 1.6-2.3 3.2-2.3 5.1 0 3.1 2.2 5.3 4.8 5.3 2.9 0 5.2-2.4 5.2-5.6 0-2.7-1.4-5.1-3-6.7-.1 1.3-.7 2.2-1.5 2.7.5-2.6.5-5.4-.7-8z" fill="#268c48"/>
-        <path d="M12 11.4c-.9 1.2-1.6 2.2-1.6 3.5 0 1.4 1 2.5 2.1 2.5 1.3 0 2.3-1.1 2.3-2.6 0-1.3-.7-2.4-1.5-3.3-.2.8-.7 1.2-1.3 1.3.1-.5.1-1 0-1.4z" fill="#7dd3fc"/>
-      </g>
-      <text x="336" y="79" text-anchor="middle" font-family="${SANS}" font-size="30" font-weight="800" fill="#0f172a">${streaks.current}</text>
-      <text x="336" y="132" text-anchor="middle" font-family="${SANS}" font-size="14" font-weight="700" fill="#0284c7">Current Streak</text>
-      <text x="336" y="154" text-anchor="middle" font-family="${SANS}" font-size="11.5" fill="#64748b">${esc(streaks.currentRange)}</text>
-
-      <!-- Column 3: Longest Streak -->
-      <text x="560" y="80" text-anchor="middle" font-family="${SANS}" font-size="32" font-weight="800" fill="#0f172a">${streaks.longest}</text>
-      <text x="560" y="114" text-anchor="middle" font-family="${SANS}" font-size="13.5" font-weight="600" fill="#334155">Longest Streak</text>
-      <text x="560" y="138" text-anchor="middle" font-family="${SANS}" font-size="11.5" fill="#64748b">${esc(streaks.longestRange)}</text>
-    </g>
-
-    <!-- =================================================================== -->
-    <!-- ROW 4: 3 FEATURED PROJECTS ON LEFT (Right wide open for the tree!)  -->
-    <!-- =================================================================== -->
-    ${projectsSvg}
-
-    <!-- =================================================================== -->
-    <!-- ROW 5: ABOUT & TECH STACK (Floating over sunlit meadow foreground)  -->
-    <!-- =================================================================== -->
-    <g transform="translate(48, 1364)" filter="url(#glassShadow)">
-      <rect width="1104" height="192" rx="18" fill="rgba(255, 255, 255, 0.82)" stroke="rgba(255, 255, 255, 0.96)" stroke-width="1.1"/>
-      <text x="24" y="32" font-family="${SANS}" font-size="15" font-weight="700" fill="#0f172a">About</text>
-      <text x="82" y="32" font-family="${SANS}" font-size="13" fill="#1e293b">${esc(config.aboutLines[0])}</text>
-      <text x="24" y="56" font-family="${SANS}" font-size="13" fill="#475569">${esc(config.aboutLines[1])}</text>
-      <line x1="24" y1="74" x2="1080" y2="74" stroke="#d9e6f0" stroke-width="1"/>
-      ${arsenalColsSvg}
+      <text x="22" y="266" font-family="${SANS}" font-size="11.5" fill="#475569">Last 30 days · Peak <tspan fill="#0f172a" font-weight="700">${peakCount} commits/day</tspan></text>
+      <text x="672" y="266" text-anchor="end" font-family="${SANS}" font-size="11.5" fill="#475569"><tspan fill="#268c48" font-weight="700">${activeDaysYear}</tspan> active days this year</text>
     </g>
   </g>
 
-  <!-- Crisp outer border framing the full watercolor canvas -->
-  <rect x="1" y="1" width="1198" height="1598" rx="20" fill="none" stroke="#30363d" stroke-opacity="0.45" stroke-width="1.4"/>
+  <rect x="1" y="1" width="1198" height="634" rx="18" fill="none" stroke="#9ec5e0" stroke-opacity="0.55" stroke-width="1.2"/>
 </svg>`;
 }
 
 // ---------------------------------------------------------------------------
-// CLICKABLE SOCIAL PILLS (Placed neatly below the full watercolor canvas)
+// BAND 3: 3 INDIVIDUALLY CLICKABLE WATERCOLOR-CLOUD PROJECT CARDS (388 x 186 each)
+// ---------------------------------------------------------------------------
+function buildProjectCardSvg(projCfg, repoData, idx) {
+  const art = readArtDataUri(`band-cloud-${idx + 1}.jpg`);
+  const title = repoData?.name || projCfg.repo;
+  const desc = projCfg.customDescription || repoData?.description || "";
+  const lang = repoData?.language || "Code";
+  const langCol = LANG_COLORS[lang] || "#0284c7";
+  const stars = repoData?.stars ?? 0;
+  const updated = relativeTime(repoData?.updatedAt);
+  const accent = idx === 0 ? "#0284c7" : idx === 1 ? "#268c48" : "#0891b2";
+  const lines = wrapText(desc, 46, 3);
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="388" height="186" viewBox="0 0 388 186" role="img" aria-label="Project: ${esc(title)}">
+  <defs>
+    <clipPath id="pClip${idx}">
+      <rect x="1" y="1" width="386" height="184" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#pClip${idx})">
+    <rect width="388" height="186" fill="#eaf4fc"/>
+    ${art ? `<image href="${art}" x="0" y="0" width="388" height="186" preserveAspectRatio="xMidYMid slice"/>` : ""}
+    <!-- Frosted daylight cloud veil so dark ink reads crisply -->
+    <rect width="388" height="186" fill="rgba(255, 255, 255, 0.74)"/>
+
+    <rect x="24" y="20" width="30" height="3.5" rx="1.75" fill="${accent}"/>
+    <text x="24" y="48" font-family="${SANS}" font-size="17" font-weight="800" fill="#0f172a">${esc(title)}</text>
+    <text x="364" y="47" text-anchor="end" font-family="${SANS}" font-size="15" font-weight="700" fill="${accent}">↗</text>
+
+    ${lines
+      .map(
+        (line, li) =>
+          `<text x="24" y="${74 + li * 20}" font-family="${SANS}" font-size="13" fill="#334155">${esc(line)}</text>`
+      )
+      .join("")}
+
+    <line x1="24" y1="142" x2="364" y2="142" stroke="#cbd5e1" stroke-width="1"/>
+    <circle cx="30" cy="163" r="4.5" fill="${langCol}"/>
+    <text x="42" y="167" font-family="${SANS}" font-size="12" font-weight="700" fill="#0f172a">${esc(lang)}</text>
+    <text x="148" y="167" font-family="${MONO}" font-size="11.8" fill="#475569">★ ${stars}</text>
+    <text x="364" y="167" text-anchor="end" font-family="${SANS}" font-size="11.5" fill="#475569">${esc(projCfg.liveUrl ? "Live Demo" : `Updated ${updated}`)}</text>
+  </g>
+
+  <rect x="1" y="1" width="386" height="184" rx="16" fill="none" stroke="#b6d4ea" stroke-opacity="0.75" stroke-width="1.2"/>
+</svg>`;
+}
+
+// ---------------------------------------------------------------------------
+// BAND 4: ROLLING MEADOW & FULL UNOBSTRUCTED SOLITARY TREE (1200 x 500)
+// Left: Frosted Glass About & Tech Stack | Right: Full Solitary Tree & Meadow!
+// ---------------------------------------------------------------------------
+function buildBandMeadowSvg() {
+  const art = readArtDataUri("band-meadow.jpg");
+  const aboutLines1 = wrapText(config.aboutLines[0], 78, 2);
+  const aboutLines2 = wrapText(config.aboutLines[1], 78, 2);
+  const allAbout = [...aboutLines1, ...aboutLines2].slice(0, 4);
+
+  const aboutSvg = allAbout
+    .map(
+      (line, i) =>
+        `<text x="24" y="${58 + i * 19}" font-family="${SANS}" font-size="12.8" fill="${i < 2 ? "#1e293b" : "#475569"}">${esc(line)}</text>`
+    )
+    .join("");
+
+  // Dynamic auto-width pill layout inside Left Frosted Card (inner width = 548px)
+  let groupY = 160;
+  const stackSvg = config.arsenal
+    .map((group, gi) => {
+      const dotCol = gi === 0 ? "#0284c7" : gi === 1 ? "#268c48" : "#0891b2";
+      const startY = groupY;
+      let px = 24;
+      let py = startY + 20;
+      const pills = [];
+      for (const item of group.items) {
+        const pw = Math.max(54, Math.round(item.length * 7.2 + 22));
+        if (px + pw > 572) {
+          px = 24;
+          py += 32;
+        }
+        pills.push(`
+          <g transform="translate(${px}, ${py})">
+            <rect width="${pw}" height="26" rx="7" fill="rgba(241, 247, 252, 0.94)" stroke="#cbd5e1" stroke-width="0.9"/>
+            <text x="${pw / 2}" y="17" text-anchor="middle" font-family="${SANS}" font-size="11.5" font-weight="600" fill="#1e293b">${esc(item)}</text>
+          </g>`);
+        px += pw + 7;
+      }
+      groupY = py + 44;
+      return `
+        <g>
+          <circle cx="29" cy="${startY + 6}" r="3.8" fill="${dotCol}"/>
+          <text x="41" y="${startY + 10}" font-family="${SANS}" font-size="13" font-weight="700" fill="#0f172a">${esc(group.title)}</text>
+          ${pills.join("")}
+        </g>`;
+    })
+    .join("");
+
+  // Gentle organic drifting breeze motes from the right solitary tree
+  const motes = [
+    { x: 860, y: 170, r: 2.3, dur: "15s", delay: "0s" },
+    { x: 960, y: 240, r: 2.0, dur: "18s", delay: "3.5s" },
+    { x: 780, y: 290, r: 2.2, dur: "16s", delay: "7s" },
+    { x: 1020, y: 140, r: 1.9, dur: "20s", delay: "10s" },
+  ];
+  const motesSvg = motes
+    .map(
+      (m) =>
+        `<circle cx="${m.x}" cy="${m.y}" r="${m.r}" fill="#ffffff" class="breeze" style="animation-duration:${m.dur};animation-delay:${m.delay}"/>`
+    )
+    .join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="536" viewBox="0 0 1200 536" role="img" aria-label="About Moh. Syaeful Effendi &amp; Tech Stack">
+  <defs>
+    <clipPath id="meadowClip">
+      <rect x="1" y="1" width="1198" height="534" rx="18"/>
+    </clipPath>
+    <filter id="meadowShadow" x="-8%" y="-8%" width="116%" height="122%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f2942" flood-opacity="0.11"/>
+    </filter>
+    <style>
+      @keyframes gentleBreeze {
+        0% { transform: translate(0px, 0px); opacity: 0; }
+        18% { opacity: 0.72; }
+        78% { opacity: 0.48; }
+        100% { transform: translate(-220px, 38px); opacity: 0; }
+      }
+      .breeze { animation: gentleBreeze 16s ease-in-out infinite; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#meadowClip)">
+    <rect width="1200" height="536" fill="#a8d8a0"/>
+    ${art ? `<image href="${art}" x="0" y="0" width="1200" height="536" preserveAspectRatio="xMidYMid slice"/>` : ""}
+    ${motesSvg}
+
+    <!-- Left Frosted Glass Card (leaves ENTIRE right half wide open for the full solitary tree & wildflowers!) -->
+    <g transform="translate(38, 54)" filter="url(#meadowShadow)">
+      <rect width="596" height="428" rx="18" fill="rgba(255, 255, 255, 0.82)" stroke="rgba(255, 255, 255, 0.96)" stroke-width="1.1"/>
+      <text x="24" y="34" font-family="${SANS}" font-size="16" font-weight="800" fill="#0f172a">About &amp; Tech Stack</text>
+      ${aboutSvg}
+      <line x1="24" y1="142" x2="572" y2="142" stroke="#d9e6f0" stroke-width="1"/>
+      ${stackSvg}
+    </g>
+  </g>
+
+  <rect x="1" y="1" width="1198" height="534" rx="18" fill="none" stroke="#9ac89a" stroke-opacity="0.50" stroke-width="1.2"/>
+</svg>`;
+}
+
+// ---------------------------------------------------------------------------
+// DAYLIGHT SKY-CLOUD SOCIAL PILLS (Individually Clickable!)
 // ---------------------------------------------------------------------------
 function socialIconPath(id, color) {
   switch (id) {
     case "website":
-      return `<circle cx="19" cy="19" r="6.8" fill="none" stroke="${color}" stroke-width="1.5"/>
-              <ellipse cx="19" cy="19" rx="3.1" ry="6.8" fill="none" stroke="${color}" stroke-width="1.2"/>
-              <line x1="12.2" y1="19" x2="25.8" y2="19" stroke="${color}" stroke-width="1.2"/>`;
+      return `<circle cx="19" cy="19" r="6.8" fill="none" stroke="${color}" stroke-width="1.6"/>
+              <ellipse cx="19" cy="19" rx="3.1" ry="6.8" fill="none" stroke="${color}" stroke-width="1.25"/>
+              <line x1="12.2" y1="19" x2="25.8" y2="19" stroke="${color}" stroke-width="1.25"/>`;
     case "linkedin":
-      return `<rect x="12" y="12" width="14" height="14" rx="2.8" fill="none" stroke="${color}" stroke-width="1.5"/>
+      return `<rect x="12" y="12" width="14" height="14" rx="2.8" fill="none" stroke="${color}" stroke-width="1.6"/>
               <circle cx="15.8" cy="15.6" r="1" fill="${color}"/>
               <line x1="15.8" y1="18" x2="15.8" y2="22.8" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/>
-              <path d="M19 22.8v-4.6m0 1.3c0.5-0.9 1.4-1.4 2.3-1.4 1.3 0 2 0.8 2 2.2v2.5" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>`;
+              <path d="M19 22.8v-4.6m0 1.3c0.5-0.9 1.4-1.4 2.3-1.4 1.3 0 2 0.8 2 2.2v2.5" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/>`;
     case "email":
-      return `<rect x="11.5" y="13" width="15" height="12" rx="2.2" fill="none" stroke="${color}" stroke-width="1.5"/>
-              <path d="M12.6 14.3l6.4 4.8 6.4-4.8" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      return `<rect x="11.5" y="13" width="15" height="12" rx="2.2" fill="none" stroke="${color}" stroke-width="1.6"/>
+              <path d="M12.6 14.3l6.4 4.8 6.4-4.8" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
     case "instagram":
-      return `<rect x="12" y="12" width="14" height="14" rx="4" fill="none" stroke="${color}" stroke-width="1.5"/>
-              <circle cx="19" cy="19" r="3.1" fill="none" stroke="${color}" stroke-width="1.5"/>
+      return `<rect x="12" y="12" width="14" height="14" rx="4" fill="none" stroke="${color}" stroke-width="1.6"/>
+              <circle cx="19" cy="19" r="3.1" fill="none" stroke="${color}" stroke-width="1.6"/>
               <circle cx="22.9" cy="15.1" r="0.95" fill="${color}"/>`;
     case "tiktok":
-      return `<path d="M20.4 12.2v8.4a3 3 0 1 1-2.3-2.9" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/>
-              <path d="M20.4 13.7c1 1.6 2.4 2.5 4.1 2.7" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/>`;
+      return `<path d="M20.4 12.2v8.4a3 3 0 1 1-2.3-2.9" fill="none" stroke="${color}" stroke-width="1.65" stroke-linecap="round"/>
+              <path d="M20.4 13.7c1 1.6 2.4 2.5 4.1 2.7" fill="none" stroke="${color}" stroke-width="1.65" stroke-linecap="round"/>`;
     default:
       return `<circle cx="19" cy="19" r="5" fill="${color}"/>`;
   }
@@ -981,41 +815,63 @@ function socialIconPath(id, color) {
 
 function buildSocialSvg(s) {
   const width = Math.max(108, Math.round(s.label.length * 8.1 + 48));
-  const bg = s.highlight ? "#132232" : "#121820";
-  const border = s.highlight ? "#4b8cb8" : "#26303d";
+  const iconCol = s.id === "email" || s.id === "tiktok" ? "#268c48" : "#0284c7";
+  const bg = s.highlight ? "#dff0fc" : "#eff7fd";
+  const border = s.highlight ? "#63b3e6" : "#c0d9ec";
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="38" viewBox="0 0 ${width} 38" role="img" aria-label="${esc(s.label)}">
-  <rect x="0.75" y="0.75" width="${width - 1.5}" height="36.5" rx="10" fill="${bg}" stroke="${border}" stroke-width="1.1"/>
-  ${socialIconPath(s.id, s.accent)}
-  <text x="34" y="23.5" font-family="${SANS}" font-size="13" font-weight="600" fill="${s.highlight ? "#e0f2fe" : "#d8e1eb"}">${esc(s.label)}</text>
+  <rect x="0.75" y="0.75" width="${width - 1.5}" height="36.5" rx="10" fill="${bg}" stroke="${border}" stroke-width="1.2"/>
+  ${socialIconPath(s.id, iconCol)}
+  <text x="34" y="23.5" font-family="${SANS}" font-size="13" font-weight="600" fill="#0f172a">${esc(s.label)}</text>
 </svg>`;
 }
 
 // ---------------------------------------------------------------------------
-// README.md COMPOSER (Full Canvas + Clickable Social & Project Links Bar)
+// README.md COMPOSER — Every Band & Card Clickable + Realtime Classic Streak!
 // ---------------------------------------------------------------------------
 function buildReadme(data) {
   const repoMap = new Map(data.repos.map((r) => [r.name.toLowerCase(), r]));
+  const websiteUrl = config.socials.find((s) => s.id === "website")?.url || `https://github.com/${USERNAME}`;
+
+  // Daylight sky-to-cloud styled REALTIME classic streak card!
+  const streakUrl = `https://streak-stats.demolab.com?user=${USERNAME}&background=45,DCEFFA,F7FBFF&border=B6D4EA&stroke=CBD5E1&ring=0EA5E9&fire=268C48&currStreakNum=0F172A&sideNums=0F172A&currStreakLabel=0284C7&sideLabels=334155&dates=64748B&border_radius=16`;
+
+  const projectLinks = config.featuredProjects
+    .map((p, i) => {
+      const repo = repoMap.get(p.repo.toLowerCase());
+      const href = p.liveUrl || repo?.url || `https://github.com/${USERNAME}/${p.repo}`;
+      return `<a href="${href}" target="_blank" rel="noopener noreferrer"><img src="./assets/project-${i + 1}.svg" alt="${p.repo}" width="32.4%" /></a>`;
+    })
+    .join("&nbsp;");
 
   const socialLinks = config.socials
     .map(
       (s) =>
-        `  <a href="${s.url}" target="_blank" rel="noopener noreferrer"><img src="./assets/social-${s.id}.svg" alt="${s.label}" height="36" /></a>`
+        `  <a href="${s.url}" target="_blank" rel="noopener noreferrer"><img src="./assets/social-${s.id}.svg" alt="${s.label}" height="38" /></a>`
     )
     .join("\n");
 
-  const projectQuickLinks = config.featuredProjects
-    .map((p) => {
-      const repo = repoMap.get(p.repo.toLowerCase());
-      const href = p.liveUrl || repo?.url || `https://github.com/${USERNAME}/${p.repo}`;
-      const label = p.liveUrl ? `${p.repo} (Live)` : p.repo;
-      return `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-    })
-    .join(" &nbsp;·&nbsp; ");
-
-  return `<!-- Auto-generated by scripts/generate.mjs — Full-Canvas Sky & Meadow Edition -->
+  return `<!-- Auto-generated by scripts/generate.mjs — Modular Interactive Sky & Meadow Edition -->
 <div align="center">
-  <img src="./assets/profile.svg" alt="Moh. Syaeful Effendi — Full-Stack &amp; AI Developer" width="100%" />
+  <a href="${websiteUrl}" target="_blank" rel="noopener noreferrer">
+    <img src="./assets/band-sky.svg" alt="Moh. Syaeful Effendi — Full-Stack &amp; AI Developer" width="100%" />
+  </a>
+</div>
+
+<div align="center">
+  <a href="${streakUrl}" target="_blank" rel="noopener noreferrer">
+    <img src="${streakUrl}" alt="GitHub Streak (Live Realtime)" width="66%" />
+  </a>
+</div>
+
+<div align="center">
+${projectLinks}
+</div>
+
+<div align="center">
+  <a href="https://github.com/${USERNAME}?tab=repositories" target="_blank" rel="noopener noreferrer">
+    <img src="./assets/band-meadow.svg" alt="About &amp; Tech Stack" width="100%" />
+  </a>
 </div>
 
 <div align="center">
@@ -1023,25 +879,30 @@ ${socialLinks}
 </div>
 
 <p align="center">
-  <sub>Featured: ${projectQuickLinks} &nbsp;·&nbsp; Auto-synced daily via GitHub Actions</sub>
+  <sub>Streak updates in real time · Activity &amp; languages auto-synced every 3 hours via GitHub Actions</sub>
 </p>
 `;
 }
 
 async function main() {
   const data = await fetchProfileData();
-  const streaks = computeStreaksFromDays(data.allDays);
   console.log(
-    `Synced @${USERNAME}: ${data.allTimeContributions} all-time (${data.lastYearContributions} last year), streak ${streaks.current}d / longest ${streaks.longest}d, ${data.publicRepos} repos, ${data.totalStars} stars.`
+    `Synced @${USERNAME}: ${data.lastYearContributions} last year, ${data.publicRepos} repos, ${data.totalStars} stars.`
   );
 
-  fs.writeFileSync(path.join(ASSETS_DIR, "profile.svg"), buildUnifiedProfileSvg(data), "utf8");
+  fs.writeFileSync(path.join(ASSETS_DIR, "band-sky.svg"), buildBandSkySvg(data), "utf8");
+  const repoMap = new Map(data.repos.map((r) => [r.name.toLowerCase(), r]));
+  config.featuredProjects.forEach((p, i) => {
+    const repoData = repoMap.get(p.repo.toLowerCase());
+    fs.writeFileSync(path.join(ASSETS_DIR, `project-${i + 1}.svg`), buildProjectCardSvg(p, repoData, i), "utf8");
+  });
+  fs.writeFileSync(path.join(ASSETS_DIR, "band-meadow.svg"), buildBandMeadowSvg(), "utf8");
   for (const s of config.socials) {
     fs.writeFileSync(path.join(ASSETS_DIR, `social-${s.id}.svg`), buildSocialSvg(s), "utf8");
   }
   fs.writeFileSync(path.join(ROOT, "README.md"), buildReadme(data), "utf8");
 
-  console.log("Generated unified full-canvas Sky & Meadow profile.svg and README.md!");
+  console.log("Generated Option 2 modular interactive Sky & Meadow SVGs and README.md!");
 }
 
 main().catch((err) => {

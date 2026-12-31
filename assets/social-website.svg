@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="178" height="38" viewBox="0 0 178 38" role="img" aria-label="Personal Website">
-  <rect x="0.75" y="0.75" width="176.5" height="36.5" rx="10" fill="#132232" stroke="#4b8cb8" stroke-width="1.1"/>
-  <circle cx="19" cy="19" r="6.8" fill="none" stroke="#7cc6fe" stroke-width="1.5"/>
-              <ellipse cx="19" cy="19" rx="3.1" ry="6.8" fill="none" stroke="#7cc6fe" stroke-width="1.2"/>
-              <line x1="12.2" y1="19" x2="25.8" y2="19" stroke="#7cc6fe" stroke-width="1.2"/>
-  <text x="34" y="23.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#e0f2fe">Personal Website</text>
+  <rect x="0.75" y="0.75" width="176.5" height="36.5" rx="10" fill="#dff0fc" stroke="#63b3e6" stroke-width="1.2"/>
+  <circle cx="19" cy="19" r="6.8" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+              <ellipse cx="19" cy="19" rx="3.1" ry="6.8" fill="none" stroke="#0284c7" stroke-width="1.25"/>
+              <line x1="12.2" y1="19" x2="25.8" y2="19" stroke="#0284c7" stroke-width="1.25"/>
+  <text x="34" y="23.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Personal Website</text>
 </svg>
