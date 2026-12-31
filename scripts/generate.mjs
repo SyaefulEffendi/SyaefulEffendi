@@ -132,23 +132,27 @@ function relativeTime(isoStr) {
   return `${Math.floor(months / 12)}y ago`;
 }
 
-function wrapText(text, maxChars = 68, maxLines = 2) {
+function wrapText(text, maxChars = 76, maxLines = 2) {
   const words = String(text || "").trim().split(/\s+/).filter(Boolean);
   const lines = [];
   let cur = "";
-  for (const w of words) {
+  let overflowed = false;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
     const candidate = cur ? `${cur} ${w}` : w;
     if (candidate.length <= maxChars) {
       cur = candidate;
     } else {
+      if (lines.length === maxLines - 1) {
+        overflowed = true;
+        break;
+      }
       if (cur) lines.push(cur);
       cur = w;
-      if (lines.length === maxLines - 1) break;
     }
   }
   if (cur && lines.length < maxLines) lines.push(cur);
-  const usedWords = lines.join(" ").split(/\s+/).length;
-  if (usedWords < words.length && lines.length > 0) {
+  if (overflowed && lines.length > 0) {
     let last = lines[lines.length - 1];
     if (last.length > maxChars - 3) last = last.slice(0, maxChars - 3);
     lines[lines.length - 1] = `${last.replace(/[.,;:\s]+$/, "")}...`;
